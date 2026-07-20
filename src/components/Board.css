@@ -1,0 +1,30 @@
+.board-wrapper {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 24px;
+}
+
+.board-canvas {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    height: 100%;
+}
+
+.add-list-btn {
+    min-width: 280px;
+    padding: 16px;
+    background-color: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.add-list-btn:hover {
+    border-color: var(--sakura-primary);
+    color: var(--sakura-primary);
+}
