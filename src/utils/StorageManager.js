@@ -2,11 +2,20 @@
 import { v4 as uuidv4 } from "uuid";
 
 export class Task {
-  constructor(title, details = "") {
+  constructor(
+    title,
+    details = "",
+    dueDate = null,
+    label = null,
+    attachment = null,
+  ) {
     this.id = uuidv4();
     this.title = title;
     this.details = details;
-    this.completed = false; // Trạng thái hoàn thành nằm ngay trong Task
+    this.completed = false;
+    this.dueDate = dueDate; // Lưu ngày hết hạn
+    this.label = label; // Lưu nhãn (Important, Urgent,...)
+    this.attachment = attachment; // Lưu link file Google Drive
     this.createdAt = new Date().toISOString();
   }
 }
