@@ -1,6 +1,6 @@
 .column {
-    min-width: 300px;
-    width: 300px;
+    min-width: 320px;
+    width: 320px;
     background-color: var(--bg-card);
     border-radius: 12px;
     display: flex;
@@ -9,10 +9,11 @@
 }
 
 .column-header {
-    padding: 16px 16px 8px 16px;
+    padding: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: relative;
 }
 
 .column-title {
@@ -82,4 +83,160 @@
 .empty-state p {
     font-size: 0.85rem;
     color: var(--text-muted);
+}
+
+/* Giao diện List View (Kéo dài toàn màn hình) */
+.column.column-list-mode {
+    width: 100%;
+    max-width: 800px;
+    /* Chặn chiều rộng tối đa cho đỡ bị dài quá */
+    min-height: unset;
+}
+
+.add-task-input-wrapper {
+    margin-bottom: 12px;
+}
+
+.add-task-input {
+    width: 100%;
+    padding: 10px 12px;
+    background-color: var(--bg-hover);
+    border: 1px solid var(--sakura-primary);
+    border-radius: 8px;
+    color: var(--text-main);
+    outline: none;
+    font-size: 0.95rem;
+}
+
+.add-task-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Dropdown Styles */
+.menu-trigger {
+    padding: 4px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+.menu-trigger:hover {
+    background-color: var(--bg-hover);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 40px;
+    right: 10px;
+    background-color: #2f2f33;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    width: 220px;
+    z-index: 100;
+    padding: 8px 0;
+}
+
+.dropdown-item {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 4px 0;
+}
+
+/* Form Add Task */
+.task-input-card {
+    background-color: var(--bg-app);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 0 12px 12px 12px;
+    border: 1px solid var(--border-color);
+}
+
+.input-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.input-fields {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.title-input,
+.details-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    width: 100%;
+}
+
+.title-input {
+    font-size: 1rem;
+}
+
+.details-input {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.input-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    margin-left: 30px;
+    color: var(--text-muted);
+    align-items: center;
+}
+
+.input-actions svg {
+    cursor: pointer;
+}
+
+.input-actions svg:hover {
+    color: var(--sakura-primary);
+}
+
+.save-btn {
+    margin-left: auto;
+    background-color: var(--sakura-light);
+    color: var(--sakura-primary);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+/* Completed Section */
+.completed-section {
+    margin-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.completed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.completed-header:hover {
+    background-color: var(--bg-hover);
 }

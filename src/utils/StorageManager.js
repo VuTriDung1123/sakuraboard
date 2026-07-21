@@ -1,56 +1,51 @@
-// File: src/utils/StorageManager.js
+// src/utils/StorageManager.js
 import { v4 as uuidv4 } from "uuid";
 
-// Class định nghĩa cấu trúc chuẩn của một Task
 export class Task {
-  constructor(title, deadline, priority) {
-    this.id = uuidv4(); // Sinh ID ngẫu nhiên, bắt buộc cho DnD Kit
+  constructor(title, details = "") {
+    this.id = uuidv4();
     this.title = title;
-    this.deadline = deadline;
-    this.priority = priority; // 'low', 'medium', 'high'
+    this.details = details;
+    this.completed = false; // Trạng thái hoàn thành nằm ngay trong Task
     this.createdAt = new Date().toISOString();
   }
 }
 
-// State mặc định ban đầu nếu LocalStorage trống
-const defaultBoardState = {
-  todo: [],
-  doing: [],
-  done: [],
-};
+// Khởi tạo 1 list mặc định
+const defaultBoardState = [
+  {
+    id: "list-1",
+    title: "Việc cần làm của tôi",
+    tasks: [],
+  },
+];
 
-// Class quản lý LocalStorage
 class StorageManager {
-  constructor(storageKey = "sakuraboard_tasks") {
+  constructor(storageKey = "sakuraboard_v2_tasks") {
     this.storageKey = storageKey;
   }
 
-  // Lấy dữ liệu từ trình duyệt
   getBoardData() {
     try {
       const data = localStorage.getItem(this.storageKey);
-      if (data) {
-        return JSON.parse(data);
-      }
-      // Nếu chưa có, tự động tạo state mặc định và lưu lại
+      if (data) return JSON.parse(data);
       this.saveBoardData(defaultBoardState);
       return defaultBoardState;
+      // eslint-disable-next-line no-unused-vars
     } catch (error) {
-      console.error("Lỗi khi đọc LocalStorage:", error);
-      return defaultBoardState; // Fallback an toàn nếu có lỗi parse JSON
+      return defaultBoardState;
     }
   }
 
-  // Ghi đè dữ liệu mới xuống trình duyệt
   saveBoardData(data) {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(data));
+      // eslint-disable-next-line no-unused-vars
     } catch (error) {
-      console.error("Lỗi khi lưu LocalStorage:", error);
+      /* empty */
     }
   }
 }
 
-// Export một instance duy nhất (Singleton Pattern) để dùng chung toàn app
 const storage = new StorageManager();
 export default storage;

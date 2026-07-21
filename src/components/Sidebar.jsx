@@ -1,7 +1,8 @@
+// src/components/Sidebar.jsx
 import { Calendar, User, LayoutDashboard, Plus, Star } from "lucide-react";
 import "./Sidebar.css";
 
-export default function Sidebar() {
+export default function Sidebar({ activeTab, setActiveTab }) {
   return (
     <aside className="sidebar">
       <div className="logo-container">
@@ -10,18 +11,27 @@ export default function Sidebar() {
       </div>
 
       <nav className="menu-nav">
-        <div className="menu-item">
+        <div
+          className={`menu-item ${activeTab === "due_today" ? "active" : ""}`}
+          onClick={() => setActiveTab("due_today")}
+        >
           <Calendar size={18} />
           <span>Due today</span>
         </div>
-        <div className="menu-item">
+        <div
+          className={`menu-item ${activeTab === "assigned" ? "active" : ""}`}
+          onClick={() => setActiveTab("assigned")}
+        >
           <User size={18} />
           <span>Assigned to me</span>
         </div>
 
         <div className="divider"></div>
 
-        <div className="menu-item active">
+        <div
+          className={`menu-item ${activeTab === "main_board" ? "active" : ""}`}
+          onClick={() => setActiveTab("main_board")}
+        >
           <LayoutDashboard size={18} />
           <span>Main Board</span>
         </div>

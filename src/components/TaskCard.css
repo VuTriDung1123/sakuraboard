@@ -1,0 +1,48 @@
+.task-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: grab;
+    border-bottom: 1px solid transparent;
+}
+
+.task-card:hover {
+    background-color: var(--bg-hover);
+}
+
+.task-icon-wrapper {
+    cursor: pointer;
+    margin-top: 2px;
+}
+
+.task-check-icon {
+    color: var(--text-muted);
+}
+
+.task-check-icon.checked {
+    color: var(--sakura-primary);
+    /* Đổi màu khi completed */
+}
+
+.task-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.task-title {
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.task-details {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* Style khi task bị check (hoàn thành) */
+.task-card.completed .task-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}

@@ -1,10 +1,18 @@
-import { Search, Settings, Bell, Grid, RefreshCw } from "lucide-react";
+// src/components/TopBar.jsx
+import { Search, Settings, Bell, Grid, List, CheckCircle2 } from "lucide-react";
 import "./TopBar.css";
 
-export default function TopBar() {
+export default function TopBar({ activeTab, layout, setLayout }) {
+  // Render tiêu đề động
+  const renderTitle = () => {
+    if (activeTab === "due_today") return "Due today";
+    if (activeTab === "assigned") return "Assigned to me";
+    return "Main Board";
+  };
+
   return (
     <header className="topbar">
-      <div className="board-title">Main Board</div>
+      <div className="board-title">{renderTitle()}</div>
 
       <div className="search-container">
         <Search size={18} className="search-icon" />
@@ -12,8 +20,22 @@ export default function TopBar() {
       </div>
 
       <div className="topbar-actions">
-        <RefreshCw size={20} className="icon-btn" />
-        <Grid size={20} className="icon-btn" />
+        {/* Nút giả lập tính năng đã lưu (Check với mây) */}
+        <CheckCircle2 size={20} className="icon-btn" />
+
+        {/* Nút chuyển đổi Layout */}
+        <div
+          className="layout-toggle"
+          onClick={() => setLayout(layout === "board" ? "list" : "board")}
+          title="Toggle Layout"
+        >
+          {layout === "board" ? (
+            <Grid size={20} className="icon-btn" />
+          ) : (
+            <List size={20} className="icon-btn" />
+          )}
+        </div>
+
         <Bell size={20} className="icon-btn" />
         <Settings size={20} className="icon-btn" />
         <div className="avatar">VD</div>

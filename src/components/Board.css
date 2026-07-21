@@ -28,3 +28,62 @@
     border-color: var(--sakura-primary);
     color: var(--sakura-primary);
 }
+
+/* Layout dọc (List View) */
+.board-wrapper.layout-list .board-canvas {
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Các trang phụ (Due Today, Assigned) */
+.empty-page {
+    padding: 40px;
+}
+
+.empty-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.empty-header h2 {
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.empty-box {
+    background-color: var(--bg-card);
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    color: var(--text-muted);
+    width: 400px;
+    border: 1px solid var(--border-color);
+}
+
+
+.add-list-input-container {
+    min-width: 280px;
+    height: 48px;
+    background-color: var(--bg-hover);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 8px;
+}
+
+.add-list-input-container input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    outline: none;
+    font-size: 1rem;
+}
+
+.add-list-icon {
+    color: var(--sakura-primary);
+    cursor: pointer;
+}
