@@ -2,8 +2,13 @@
 import { Search, Settings, Bell, Grid, List, CheckCircle2 } from "lucide-react";
 import "./TopBar.css";
 
-export default function TopBar({ activeTab, layout, setLayout }) {
-  // Render tiêu đề động
+export default function TopBar({
+  activeTab,
+  layout,
+  setLayout,
+  searchQuery,
+  setSearchQuery,
+}) {
   const renderTitle = () => {
     if (activeTab === "due_today") return "Due today";
     if (activeTab === "assigned") return "Assigned to me";
@@ -16,14 +21,16 @@ export default function TopBar({ activeTab, layout, setLayout }) {
 
       <div className="search-container">
         <Search size={18} className="search-icon" />
-        <input type="text" placeholder="Search tasks..." />
+        <input
+          type="text"
+          placeholder="Search tasks..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)} // Cập nhật chữ nhập vào
+        />
       </div>
 
       <div className="topbar-actions">
-        {/* Nút giả lập tính năng đã lưu (Check với mây) */}
         <CheckCircle2 size={20} className="icon-btn" />
-
-        {/* Nút chuyển đổi Layout */}
         <div
           className="layout-toggle"
           onClick={() => setLayout(layout === "board" ? "list" : "board")}
@@ -35,7 +42,6 @@ export default function TopBar({ activeTab, layout, setLayout }) {
             <List size={20} className="icon-btn" />
           )}
         </div>
-
         <Bell size={20} className="icon-btn" />
         <Settings size={20} className="icon-btn" />
         <div className="avatar">VD</div>

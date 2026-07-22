@@ -2,6 +2,12 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
   MoreVertical,
   Plus,
   ChevronUp,
@@ -30,32 +36,56 @@ const DEFAULT_LABELS = [
   { id: "watching", text: "Watching", color: "#595959", icon: "👀" },
 ];
 
-export default function Column({ list, layout, updateList }) {
+export default function Column({
+  list,
+  layout,
+  updateList,
+  searchQuery,
+  onDeleteList,
+  onRenameList,
+  onDeleteCompleted,
+}) {
   const [isAdding, setIsAdding] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDetails, setNewTaskDetails] = useState("");
-
   const [dueDate, setDueDate] = useState(null);
   const [selectedLabel, setSelectedLabel] = useState(null);
   const [attachment, setAttachment] = useState(null);
-
   const [activeMenu, setActiveMenu] = useState(null);
-  const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 }); // Lưu toạ độ Popup
+  const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
   const [isManagingLabels, setIsManagingLabels] = useState(false);
   const [labels, setLabels] = useState(() => {
     const saved = localStorage.getItem("sakura_labels");
     return saved ? JSON.parse(saved) : DEFAULT_LABELS;
   });
-
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
-
   const [showCompleted, setShowCompleted] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
-
   const menuRef = useRef(null);
+  const actionMenuRef = useRef(null);
   const fileInputRef = useRef(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [renameTitle, setRenameTitle] = useState(list.title);
+
+  const {
+    setNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: list.id,
+    data: { type: "Column", list },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -66,10 +96,8 @@ export default function Column({ list, layout, updateList }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Hàm tính toán toạ độ và ném Menu ra ngoài
   const handleOpenActionMenu = (menuType, e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    // Tính toán tọa độ ngay dưới nút bấm
     setPopoverPos({ top: rect.bottom + 8, left: rect.left - 10 });
     setActiveMenu(menuType);
     setIsManagingLabels(false);
@@ -87,6 +115,7 @@ export default function Column({ list, layout, updateList }) {
       setCurrentMonth(currentMonth - 1);
     }
   };
+
   const handleNextMonth = () => {
     if (currentMonth === 11) {
       setCurrentMonth(0);
@@ -95,6 +124,7 @@ export default function Column({ list, layout, updateList }) {
       setCurrentMonth(currentMonth + 1);
     }
   };
+
   const handleSelectDate = (day) => {
     const dateStr = `${day}/${currentMonth + 1}/${currentYear}`;
     setDueDate(dateStr);
@@ -105,8 +135,10 @@ export default function Column({ list, layout, updateList }) {
     setLabels(newLabels);
     localStorage.setItem("sakura_labels", JSON.stringify(newLabels));
   };
+
   const handleDeleteLabel = (id) =>
     saveLabels(labels.filter((l) => l.id !== id));
+
   const handleAddLabel = () => {
     const newLabel = {
       id: `lbl_${Date.now()}`,
@@ -140,11 +172,13 @@ export default function Column({ list, layout, updateList }) {
   };
 
   const handleOpenLocalFile = () => fileInputRef.current?.click();
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file)
       setAttachment({ name: file.name, url: URL.createObjectURL(file) });
   };
+
   const toggleTaskCompletion = (taskId) => {
     const updatedTasks = list.tasks.map((t) =>
       t.id === taskId ? { ...t, completed: !t.completed } : t,
@@ -152,8 +186,25 @@ export default function Column({ list, layout, updateList }) {
     updateList(list.id, updatedTasks);
   };
 
-  const activeTasks = list.tasks.filter((t) => !t.completed);
-  const completedTasks = list.tasks.filter((t) => t.completed);
+  const handleDeleteTask = (taskId) => {
+    updateList(
+      list.id,
+      list.tasks.filter((t) => t.id !== taskId),
+    );
+  };
+
+  const filteredTasks = list.tasks.filter((t) => {
+    if (!searchQuery) return true;
+    const lowerQuery = searchQuery.toLowerCase();
+    return (
+      t.title.toLowerCase().includes(lowerQuery) ||
+      (t.details && t.details.toLowerCase().includes(lowerQuery))
+    );
+  });
+
+  const activeTasks = filteredTasks.filter((t) => !t.completed);
+  const completedTasks = filteredTasks.filter((t) => t.completed);
+  const activeTaskIds = activeTasks.map((t) => t.id);
 
   const renderCalendar = () => {
     const daysInMonth = getDaysInMonth(currentYear, currentMonth);
@@ -218,13 +269,80 @@ export default function Column({ list, layout, updateList }) {
   };
 
   return (
-    <div className={`column ${layout === "list" ? "column-list-mode" : ""}`}>
-      <div className="column-header">
-        <h3 className="column-title">{list.title}</h3>
-        <div className="menu-container" ref={menuRef}>
+    <div
+      className={`column ${layout === "list" ? "column-list-mode" : ""}`}
+      ref={setNodeRef}
+      style={style}
+    >
+      <div
+        className="column-header"
+        {...attributes}
+        {...listeners}
+        style={{ cursor: "grab" }}
+      >
+        {isRenaming ? (
+          <input
+            type="text"
+            autoFocus
+            value={renameTitle}
+            onChange={(e) => setRenameTitle(e.target.value)}
+            onBlur={() => {
+              onRenameList?.(list.id, renameTitle);
+              setIsRenaming(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                onRenameList?.(list.id, renameTitle);
+                setIsRenaming(false);
+              }
+            }}
+            className="rename-input"
+            onPointerDown={(e) => e.stopPropagation()}
+          />
+        ) : (
+          <h3 className="column-title">{list.title}</h3>
+        )}
+
+        <div
+          className="menu-container"
+          ref={menuRef}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
           <div className="menu-trigger" onClick={() => setShowMenu(!showMenu)}>
             <MoreVertical size={18} className="column-options" />
           </div>
+          {showMenu && (
+            <div className="dropdown-menu">
+              <div
+                className="dropdown-item"
+                onClick={() => {
+                  setIsRenaming(true);
+                  setShowMenu(false);
+                }}
+              >
+                Rename list
+              </div>
+              <div className="dropdown-divider"></div>
+              <div
+                className="dropdown-item"
+                onClick={() => {
+                  onDeleteList?.(list.id);
+                  setShowMenu(false);
+                }}
+              >
+                Delete list
+              </div>
+              <div
+                className="dropdown-item"
+                onClick={() => {
+                  onDeleteCompleted?.(list.id);
+                  setShowMenu(false);
+                }}
+              >
+                Delete all completed
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -298,7 +416,7 @@ export default function Column({ list, layout, updateList }) {
               )}
             </div>
 
-            <div className="input-actions">
+            <div className="input-actions" ref={actionMenuRef}>
               <CalendarIcon
                 size={18}
                 className="action-trigger-btn"
@@ -328,13 +446,19 @@ export default function Column({ list, layout, updateList }) {
         )}
 
         <div className="tasks-list">
-          {activeTasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onToggle={() => toggleTaskCompletion(task.id)}
-            />
-          ))}
+          <SortableContext
+            items={activeTaskIds}
+            strategy={verticalListSortingStrategy}
+          >
+            {activeTasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onToggle={() => toggleTaskCompletion(task.id)}
+                onDelete={() => handleDeleteTask(task.id)}
+              />
+            ))}
+          </SortableContext>
         </div>
 
         {completedTasks.length > 0 && (
@@ -357,6 +481,7 @@ export default function Column({ list, layout, updateList }) {
                     key={task.id}
                     task={task}
                     onToggle={() => toggleTaskCompletion(task.id)}
+                    onDelete={() => handleDeleteTask(task.id)}
                   />
                 ))}
               </div>
@@ -365,7 +490,6 @@ export default function Column({ list, layout, updateList }) {
         )}
       </div>
 
-      {/* SỨC MẠNH CỦA PORTALS: Render đè lên toàn bộ web, thoát khỏi CSS Column! */}
       {activeMenu &&
         createPortal(
           <div
@@ -380,7 +504,6 @@ export default function Column({ list, layout, updateList }) {
               style={{ top: popoverPos.top, left: popoverPos.left }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Nội dung Popup Ngày Tháng */}
               {activeMenu === "date" && (
                 <>
                   <div
@@ -406,7 +529,6 @@ export default function Column({ list, layout, updateList }) {
                 </>
               )}
 
-              {/* Nội dung Popup Label */}
               {activeMenu === "label" && (
                 <>
                   {!isManagingLabels ? (

@@ -5,10 +5,18 @@
     padding: 12px 16px;
     cursor: grab;
     border-bottom: 1px solid transparent;
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: 8px;
 }
 
 .task-card:hover {
     background-color: var(--bg-hover);
+}
+
+.task-card.overdue {
+    border: 1px solid #cf1322;
+    background-color: rgba(207, 19, 34, 0.05);
 }
 
 .task-icon-wrapper {
@@ -22,12 +30,12 @@
 
 .task-check-icon.checked {
     color: var(--sakura-primary);
-    /* Đổi màu khi completed */
 }
 
 .task-info {
     display: flex;
     flex-direction: column;
+    flex: 1;
 }
 
 .task-title {
@@ -41,8 +49,57 @@
     margin-top: 4px;
 }
 
-/* Style khi task bị check (hoàn thành) */
 .task-card.completed .task-title {
     text-decoration: line-through;
     color: var(--text-muted);
+}
+
+.task-badges-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.task-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.task-badge.date {
+    background-color: var(--bg-hover);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+}
+
+.task-badge.date-overdue {
+    color: #cf1322;
+    border-color: #cf1322;
+    background-color: rgba(207, 19, 34, 0.1);
+}
+
+.task-badge.file {
+    background-color: #2b3a4a;
+    color: #93b4d4;
+    border: 1px solid #3d546b;
+}
+
+.task-delete-btn {
+    display: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+}
+
+.task-card:hover .task-delete-btn {
+    display: block;
+}
+
+.task-delete-btn:hover {
+    color: #ff4d4f;
 }
